@@ -4,6 +4,7 @@ import { Product } from './product/product';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { ProductModel } from '../models/product.model';
 
 @Component({
   selector: 'app-products',
@@ -17,8 +18,8 @@ export class Products implements OnInit {
   router = inject(Router);
   route = inject(ActivatedRoute);
 
-  products = signal<any[]>([]);
-  loading = signal(true);
+  products = signal<ProductModel[]>([]);
+  loading = signal<boolean>(true);
   error = signal('');
   searchQuery = signal('');
 
@@ -40,7 +41,7 @@ export class Products implements OnInit {
       url = `https://dummyjson.com/products/search?q=${encodeURIComponent(query)}&limit=12&skip=0&select=title,description,price,category,discountPercentage,rating,thumbnail`;
     }
 
-    this.http.get<any>(url).subscribe({
+    this.http.get<{ products: ProductModel[] }>(url).subscribe({
       next: (res) => {
         this.products.set(res.products);
         this.loading.set(false);
