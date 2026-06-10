@@ -1,0 +1,41 @@
+<div class="min-h-screen bg-gray-50/50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-6 mb-8">
+      <div>
+        <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Our Products</h1>
+        <p class="mt-2 text-sm text-gray-500">Check out our latest arrivals</p>
+      </div>
+      
+      <!-- Search Bar -->
+      <div class="w-full sm:w-auto">
+        <div class="relative w-full sm:w-80 shadow-sm rounded-lg">
+          <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" (keyup.enter)="search()" placeholder="Search products..." 
+                 class="w-full pl-4 pr-12 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors text-sm text-gray-900 placeholder-gray-400">
+          <button (click)="search()" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-indigo-600 hover:bg-gray-50 rounded-r-lg focus:outline-none transition-colors" title="Search">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    @if (loading()) {
+      <div class="flex items-center justify-center py-20">
+        <div class="inline-block h-10 w-10 animate-spin rounded-full border-4 border-solid border-indigo-600 border-t-transparent shadow-sm" role="status"></div>
+      </div>
+    } @else if (error()) {
+      <div class="text-red-600 bg-red-50 p-4 rounded-lg font-medium shadow-sm border border-red-100">{{ error() }}</div>
+    } @else if (products().length === 0) {
+      <div class="flex flex-col items-center justify-center py-20 text-gray-500 bg-white rounded-2xl shadow-sm border border-gray-100">
+        <svg class="h-12 w-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <p class="text-lg font-medium">No products found</p>
+        <p class="text-sm mt-1">Try searching with a different term.</p>
+      </div>
+    } @else {
+      <section class="products-container grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        @for (product of products(); track product.id) {
+          <app-product [product]="product" />
+        }
+      </section>
+    }
+  </div>
+</div>

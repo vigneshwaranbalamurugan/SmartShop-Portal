@@ -1,0 +1,102 @@
+<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-5xl mx-auto">
+    <button (click)="goBack()" class="mb-6 flex items-center text-sm font-medium text-gray-600 hover:text-indigo-600 hover:cursor-pointer transition-colors focus:outline-none">
+      <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+      Back to Products
+    </button>
+
+    @if (loading()) {
+      <div class="flex justify-center py-20">
+        <div class="animate-spin rounded-full h-12 w-12 border-4 border-indigo-600 border-t-transparent shadow-sm"></div>
+      </div>
+    } @else if (error()) {
+      <div class="bg-red-50 text-red-600 p-6 rounded-xl shadow-sm border border-red-100 font-medium text-center">{{ error() }}</div>
+    } @else if (product()) {
+      <div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 p-8 lg:p-12">
+          
+          <!-- Image Section -->
+          <div class="space-y-4">
+            <div class="aspect-w-1 aspect-h-1 bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 flex items-center justify-center p-4">
+              <img [src]="product().images[0] || product().thumbnail" [alt]="product().title" class="max-w-full max-h-[400px] object-contain">
+            </div>
+            @if (product().images?.length > 1) {
+              <div class="grid grid-cols-4 gap-3">
+                @for (img of product().images.slice(1, 5); track img) {
+                  <div class="aspect-w-1 aspect-h-1 bg-gray-50 rounded-xl overflow-hidden border border-gray-200 p-2 flex items-center justify-center">
+                    <img [src]="img" [alt]="product().title" class="max-w-full max-h-full object-contain">
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Info Section -->
+          <div class="flex flex-col">
+            <div class="mb-3 flex items-center gap-2 text-sm text-indigo-600 font-bold capitalize tracking-wide">
+              <span>{{ product().category }}</span>
+              <span class="text-gray-300">•</span>
+              <span>{{ product().brand || 'Generic' }}</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight mb-6 leading-tight">{{ product().title }}</h1>
+            
+            <!-- Pricing -->
+            <div class="flex items-end gap-3 mb-8">
+              <span class="text-4xl font-black text-gray-900">₹{{ discountedPrice() }}</span>
+              @if (product().discountPercentage) {
+                <div class="flex flex-col mb-1.5">
+                  <span class="text-sm text-gray-400 line-through font-semibold">₹{{ product().price }}</span>
+                  <span class="text-xs font-bold text-red-600">-{{ product().discountPercentage }}%</span>
+                </div>
+              }
+            </div>
+            
+            <p class="text-base text-gray-600 leading-relaxed mb-8">{{ product().description }}</p>
+            
+            <!-- Specs Grid -->
+            <div class="grid grid-cols-2 gap-6 py-6 border-t border-gray-100 mt-auto">
+              <div>
+                <h3 class="text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1">Stock Status</h3>
+                <p class="text-sm font-medium text-gray-800 flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full" [class.bg-green-500]="product().stock > 0" [class.bg-red-500]="product().stock === 0"></span>
+                  {{ product().availabilityStatus }} ({{ product().stock }})
+                </p>
+              </div>
+              <div>
+                <h3 class="text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1">Rating</h3>
+                <p class="text-sm font-medium text-gray-800">⭐ {{ product().rating }}</p>
+              </div>
+              <div>
+                <h3 class="text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1">Shipping</h3>
+                <p class="text-sm font-medium text-gray-800">{{ product().shippingInformation }}</p>
+              </div>
+              <div>
+                <h3 class="text-xs uppercase tracking-wider font-semibold text-gray-400 mb-1">Warranty</h3>
+                <p class="text-sm font-medium text-gray-800">{{ product().warrantyInformation }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reviews Section -->
+        @if (product().reviews && product().reviews.length > 0) {
+          <div class="bg-gray-50/50 border-t border-gray-100 p-8 lg:p-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-8">Customer Reviews</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              @for (review of product().reviews; track review.date) {
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)]">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="font-bold text-gray-900">{{ review.reviewerName }}</span>
+                    <span class="text-yellow-500 text-sm font-bold bg-yellow-50 px-2 py-0.5 rounded-md">⭐ {{ review.rating }}</span>
+                  </div>
+                  <p class="text-gray-600 text-sm italic leading-relaxed">"{{ review.comment }}"</p>
+                  <p class="text-xs text-gray-400 mt-4 text-right font-medium">{{ review.date | date:'mediumDate' }}</p>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
